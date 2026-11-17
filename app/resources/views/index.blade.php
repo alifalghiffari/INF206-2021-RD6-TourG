@@ -1,72 +1,59 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="css/bootstrap.css">
-    <link rel="stylesheet" href="css/custom.css">
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@700&display=swap" rel="stylesheet">
-</head>
-<body>
+@extends('layouts.tourg')
+@section('title', 'Beranda')
 
-<!--navigasi-->
-    <nav class="navbar navbar-expand-lg navbar-light bg-white">
-  <div class="container">
-    <a class="navbar-brand">
-        <img src="images/Green and Red Diagonal Lines Sports Logo.png" width="74" alt="">
-    </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item">
-          <a class="nav-link active" aria-current="page" href="{{ url('/') }}">Home</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="{{ url('/aktivitas') }}">Aktivitas</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="{{ url('/pemberitahuan') }}">Pemberitahuan</a>
-          </li>
-        </ul>
-        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-            <li class="nav-item">
-            <div class="dropdown">
-  <button class="btn" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
-  <a class="btn" href="#"><img src="images/user.png" width="35" alt=""></a>
-  </button>
-  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-    <li><a class="dropdown-item" href="{{ url('/profil') }}">Profil</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="{{ url('/home') }}">Log Out</a></li>
-  </ul>
-</div>
-                
-            </li>
-        </ul>
-    </div>
-  </div>
-</nav>
-
-<!--Halaman-->
-<section class="tournament">
-    <div class="container">
-        <div class="row">
-            <div class="col align-self-center">
-                <h1 class="mb-4">
-                    Selamat Datang di Website Tournament Gampong
-                </h1>
-                <a class="btn btn-primary" href="{{ url('/menu') }}" role="button">Mulai</a>
-    </div>
-    <div class="col">
-        <img width="490" src="images/Pngtreeolympic marathon victory running sport_4385561.png" alt="">
+@section('content')
+    <section class="poster" aria-labelledby="poster-title">
+        <img class="poster-photo" src="{{ asset('tourg/hero.webp') }}" alt="" fetchpriority="high">
+        <img class="sticker poster-sticker" src="{{ asset('tourg/sticker-court.svg') }}" width="52" height="52" alt="">
+        <div class="poster-copy">
+            <span class="eyebrow">Tennis / Badminton</span>
+            <h1 class="display-type" id="poster-title">Main <span>bareng.</span></h1>
+            <p>Sepakati jam main dan siapkan lapangan cadangan.</p>
+            <a href="{{ route('permainan') }}" class="btn btn-pink">Buat ajakan</a>
         </div>
+    </section>
+
+    <div class="quick-grid">
+        <a class="quick quick-schedule" href="{{ $next ? route('ajakan.show', $next) : route('aktivitas') }}">
+            <div>
+                <span class="eyebrow">Jadwal terdekat</span>
+                <strong class="quick-time">{{ $next ? $next->playAt()->format('H.i').' WIB' : 'Agenda' }}</strong>
+            </div>
+            <div class="quick-details">
+                <strong>{{ $next ? $next->sport.' bersama '.($next->organizer_id === auth()->id() ? $next->recipient->name : $next->organizer->name) : 'Belum ada jadwal main' }}</strong>
+                <span>{{ $next ? $next->playAt()->locale('id')->translatedFormat('l, d M').' · '.$next->playLocation() : 'Lihat agenda' }} <span aria-hidden="true">→</span></span>
+            </div>
+        </a>
+        <a class="quick quick-inbox" href="{{ $incoming ? route('ajakan.show', $incoming) : route('pemberitahuan') }}">
+            <span class="eyebrow">{{ $incoming ? 'Perlu jawaban' : 'Ajakan' }}</span>
+            <strong>{{ $incoming ? 'Ajakan dari '.$incoming->organizer->name : 'Kotak ajakan' }}</strong>
+            <span>{{ $incoming?->alternate_at ? 'Pilih jam main' : 'Lihat ajakan' }} <span aria-hidden="true">→</span></span>
+        </a>
     </div>
-</div>
-</section>
-    <script type="text/javascript" src="js/bootstrap.js"></script>
-</body>
-</html>
+
+    <section aria-labelledby="courts-title" class="home-courts">
+        <div class="section-title">
+            <h2 id="courts-title" class="display-type">Lapangan Terbuka</h2>
+            <a href="{{ route('lapangan') }}" class="btn btn-outline-dark">Lihat semua</a>
+        </div>
+        @if($sessions->isNotEmpty())
+            <div class="court-grid">
+                @foreach($sessions as $court)
+                    @include('courts.card', ['compactCard' => true])
+                @endforeach
+            </div>
+        @else
+            <div class="court-grid">
+                @foreach(\App\Models\GameInvitation::SPORTS as $sport)
+                    <a class="court-card" href="{{ route('lapangan', ['sport' => $sport]) }}">
+                        @include('courts.art', ['artSport' => $sport])
+                        <div class="court-card-copy">
+                            <h3>{{ $sport }}</h3>
+                            <p>Cek sesi yang tersedia</p>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        @endif
+    </section>
+@endsection

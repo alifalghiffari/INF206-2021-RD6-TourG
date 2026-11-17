@@ -11,3 +11,9 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
+
+.env.*
+!.env.example
+(2).env
+.phpunit.cache/
+.phpunit.result.cache

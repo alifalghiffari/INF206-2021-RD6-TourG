@@ -1,67 +1,50 @@
 <?php
 
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\CourtController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InvitationPlanController;
+use App\Http\Controllers\AktivitasController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PemberitahuanController;
+use App\Http\Controllers\PermainanController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
-*/
+Route::get('/', DashboardController::class)->name('home');
+Route::get('/lapangan', [CourtController::class, 'index'])->name('lapangan');
+Route::get('/lapangan/{court}', [CourtController::class, 'show'])->whereNumber('court')->name('lapangan.show');
+Route::redirect('/home', '/');
 
-Route::get('/', function () {
-    return view('index');
+Route::middleware('guest')->group(function () {
+    Route::view('/login', 'login')->name('login');
+    Route::post('/proses_login', [AuthController::class, 'proses_login'])
+        ->middleware('throttle:5,1')->name('proses_login');
 });
 
-Route::get('/menu', function () {
-    return view('menu');
-});
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::get('/aktivitas', function () {
-    return view('aktivitas');
-});
+    Route::get('/admin', [AdminController::class, 'index'])->middleware('level:admin')->name('admin');
+    Route::get('/user', [UserController::class, 'index'])->middleware('level:user')->name('user');
 
-Route::get('/pemberitahuan', function () {
-    return view('Pemberitahuan');
-});
+    Route::get('/lapangan/buka', [CourtController::class, 'create'])->name('lapangan.create');
+    Route::post('/lapangan', [CourtController::class, 'store'])->name('lapangan.store');
+    Route::post('/lapangan/{court}/gabung', [CourtController::class, 'join'])->name('lapangan.join');
+    Route::delete('/lapangan/{court}/gabung', [CourtController::class, 'cancel'])->name('lapangan.cancel');
+    Route::post('/lapangan/{court}/permintaan/{entry}', [CourtController::class, 'decide'])->whereNumber('entry')->name('lapangan.decide');
+    Route::get('/ajakan/{invitation}', [InvitationPlanController::class, 'show'])->name('ajakan.show');
+    Route::post('/ajakan/{invitation}/pilih', [InvitationPlanController::class, 'vote'])->name('ajakan.vote');
+    Route::post('/ajakan/{invitation}/lokasi', [InvitationPlanController::class, 'backup'])->name('ajakan.backup');
 
-Route::get('/permainan', function () {
-    return view('permainan');
-});
+    Route::view('/profil', 'profil')->name('profil');
+    Route::view('/menu', 'menu')->name('menu');
+    Route::get('/permainan', [PermainanController::class, 'create'])->name('permainan');
+    Route::post('/permainan', [PermainanController::class, 'store'])->name('permainan.store');
+    Route::get('/aktivitas', [AktivitasController::class, 'index'])->name('aktivitas');
 
-Route::get('login', 'App\Http\Controllers\AuthController@index')->name('login');
-Route::post('proses_login','App\Http\Controllers\AuthController@proses_login')->name('proses_login');
-Route::get('logout','App\Http\Controllers\AuthController@logout')->name('logout');
-// auth
-// auth -> admin || editor
-
-Route::group(['middleware' => ['auth']],function (){
-    Route::group(['middleware'=> ['cek_login:admin']],function(){
-        Route::get('admin','App\Http\Controllers\AdminController@index')->name('admin');
-    });
-
-    Route::group(['middleware'=> ['cek_login:user']],function(){
-        Route::get('user','App\Http\Controllers\UserController@index')->name('user');
-    });
-
-});
-
-Route::get('/login', function () {
-    return view('login');
-});
-
-Route::get('/home', function () {
-    return view('home');
-});
-
-Route::get('/batal', function () {
-    return view('batal');
-});\
-
-Route::get('/profil', function () {
-    return view('profil');
+    Route::get('/pemberitahuan', [PemberitahuanController::class, 'index'])->name('pemberitahuan');
+    Route::post('/pemberitahuan/{invitation}', [PemberitahuanController::class, 'respond'])
+        ->name('pemberitahuan.respond');
+    Route::redirect('/batal', '/pemberitahuan');
 });

@@ -2,43 +2,42 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    public function index()
+    public function proses_login(Request $request): RedirectResponse
     {
-       return view('login');
+        $credentials = $request->validate([
+            'username' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string', 'max:4096'],
+        ]);
+
+        if (!Auth::attempt($credentials)) {
+            return back()
+                ->withErrors(['username' => 'Username atau kata sandi salah.'])
+                ->onlyInput('username');
+        }
+
+        $request->session()->regenerate();
+
+        $destination = match (strtolower($request->user()->level)) {
+            'admin' => 'admin',
+            'user' => 'user',
+            default => 'home',
+        };
+
+        return redirect()->intended(route($destination));
     }
 
-    public function proses_login(Request $request)
+    public function logout(Request $request): RedirectResponse
     {
-       request()->validate(
-           [
-               'username' => 'required',
-               'password' => 'required'
-           ]); 
-
-           $kredensil = $request->only('username','password');
-
-           if(Auth::attempt($kredensil)){
-               $user = Auth::user();
-               if ($user->level=='admin') {
-                   return redirect()->intended('admin');
-               }elseif ($user->level=='user') {
-                   return redirect()->intended('user');
-               }
-               return redirect()->intended('/');
-           }
-           return redirect('/');
-    }
-    public function logout(request $request){
-        $request->session()->flush();
         Auth::logout();
-        return Redirect('login');
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
+        return redirect()->route('login');
     }
-
 }
-

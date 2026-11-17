@@ -18,10 +18,10 @@ class CekLevel
     public function handle(Request $request, Closure $next, ...$levels)
     {
 
-        if(in_array($request->user()->level, $levels)){
+        if (in_array(strtolower($request->user()->level), $levels, true)) {
             return $next($request);
         }
 
-        return redirect('/');
+        abort(403);
     }
 }
