@@ -1,0 +1,12 @@
+<%- include('partials/header') %>
+    <section class="surface login-panel">
+        <h1>Masuk ke TourG</h1>
+        <form class="form-stack" method="POST" action="/proses_login">
+            <%- include('partials/errors') %>
+            <label>Username <input class="form-control" name="username" value="<%= old.username || '' %>" autocomplete="username" required maxlength="255"></label>
+            <label>Kata sandi <input class="form-control" name="password" type="password" autocomplete="current-password" required></label>
+            <button class="btn btn-primary" type="submit">Masuk</button>
+        </form>
+        <p class="muted mt-3 mb-0" style="font-size: 0.85rem;">Akun demo: <code>pemain1</code>, <code>pemain2</code>, <code>raka</code>, atau <code>pengelola</code> (kata sandi: <code>password12345</code>)</p>
+    </section>
+<%- include('partials/footer') %>

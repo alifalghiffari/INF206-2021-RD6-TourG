@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+    <div class="catalog-banner">
+        <h1 class="display-type">Lapangan Terbuka</h1>
+        <p>Temukan sesi yang masih punya tempat.</p>
+    </div>
+    <nav class="actions filter-bar" aria-label="Filter olahraga">
+        <% const filters = [
+            { key: '', label: 'Semua' },
+            { key: 'Tennis', label: 'Tennis' },
+            { key: 'Badminton', label: 'Badminton' },
+        ]; %>
+        <% for (const item of filters) { %>
+            <a href="<%= item.key ? `/lapangan?sport=${encodeURIComponent(item.key)}` : '/lapangan' %>"
+               class="btn <%= (filter || '') === item.key ? 'btn-navy' : 'btn-outline-dark' %>"
+               <%- (filter || '') === item.key ? 'aria-current="true"' : '' %>><%= item.label %></a>
+        <% } %>
+    </nav>
+    <% if (sessions.items.length === 0) { %>
+        <p class="surface">Belum ada sesi <%= SPORTS.includes(filter) ? `${filter} ` : '' %>yang punya tempat.</p>
+    <% } else { %>
+        <div class="court-grid">
+            <% for (const court of sessions.items) { %>
+                <%- include('card', { court, compactCard: false }) %>
+            <% } %>
+        </div>
+        <%- include('../partials/pagination', { paginator: sessions }) %>
+    <% } %>
+
+    <a class="btn btn-primary mt-3" href="/lapangan/buka">Buka slot</a>
+    <% if (mine && mine.items.length > 0) { %>
+        <h2 class="mt-4">Slot saya</h2>
+        <div class="stack narrow">
+            <% for (const court of mine.items) { %>
+                <a class="surface row-link" href="/lapangan/<%= court.id %>">
+                    <strong><%= court.title %></strong>
+                    <span><%= formatDayDateLong(court.scheduled_at) %> · <%= formatTimeWib(court.scheduled_at) %> WIB · <%= remainingSpots(court) %> tempat tersisa</span>
+                </a>
+            <% } %>
+        </div>
+        <%- include('../partials/pagination', { paginator: mine }) %>
+    <% } %>
+<%- include('../partials/footer') %>

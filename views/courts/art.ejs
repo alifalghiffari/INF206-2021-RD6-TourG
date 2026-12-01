@@ -1,0 +1,8 @@
+<% const artKey = artSport === 'Tennis' ? 'tennis' : 'badminton'; %>
+<div class="court-art">
+    <img class="court-photo court-photo-<%= artKey %>" src="/tourg/<%= artKey %>.webp" alt="" loading="lazy">
+    <img class="sticker sport-sticker" src="/tourg/sticker-<%= artKey %>.svg" width="38" height="38" alt="">
+    <% if (compactCard && court) { %>
+        <span class="spot-count"><%= remainingSpots(court) %> tempat</span>
+    <% } %>
+</div>

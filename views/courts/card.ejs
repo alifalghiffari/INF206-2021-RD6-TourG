@@ -1,0 +1,11 @@
+<a class="court-card" href="/lapangan/<%= court.id %>">
+    <%- include('art', { artSport: court.sport, compactCard, court }) %>
+    <div class="court-card-copy">
+        <% if (!compactCard) { %>
+            <div class="card-kicker"><span class="eyebrow"><%= court.sport %></span><strong><%= remainingSpots(court) %> tempat tersisa</strong></div>
+        <% } %>
+        <h3><%= court.title %></h3>
+        <p><%= formatDayDateShort(court.scheduled_at) %> · <%= formatTimeWib(court.scheduled_at) %> WIB</p>
+        <p><%= court.location %></p>
+    </div>
+</a>

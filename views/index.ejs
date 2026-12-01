@@ -1,0 +1,62 @@
+<%- include('partials/header') %>
+    <section class="poster" aria-labelledby="poster-title">
+        <img class="poster-photo" src="/tourg/hero.webp" alt="" fetchpriority="high">
+        <img class="sticker poster-sticker" src="/tourg/sticker-court.svg" width="52" height="52" alt="">
+        <div class="poster-copy">
+            <span class="eyebrow">Tennis / Badminton</span>
+            <h1 class="display-type" id="poster-title">Main <span>bareng.</span></h1>
+            <p>Sepakati jam main dan siapkan lapangan cadangan.</p>
+            <a href="/permainan" class="btn btn-pink">Buat ajakan</a>
+        </div>
+    </section>
+
+    <div class="quick-grid">
+        <%
+            const nextPartner = nextMatch
+                ? findUserById(nextMatch.organizer_id === (user && user.id) ? nextMatch.recipient_id : nextMatch.organizer_id)
+                : null;
+        %>
+        <a class="quick quick-schedule" href="<%= nextMatch ? `/ajakan/${nextMatch.id}` : '/aktivitas' %>">
+            <div>
+                <span class="eyebrow">Jadwal terdekat</span>
+                <strong class="quick-time"><%= nextMatch ? `${formatTimeWib(playAt(nextMatch))} WIB` : 'Agenda' %></strong>
+            </div>
+            <div class="quick-details">
+                <strong><%= nextMatch ? `${nextMatch.sport} bersama ${nextPartner ? nextPartner.name : ''}` : 'Belum ada jadwal main' %></strong>
+                <span><%= nextMatch ? `${formatDayDateLong(playAt(nextMatch))} · ${playLocation(nextMatch)}` : 'Lihat agenda' %> <span aria-hidden="true">→</span></span>
+            </div>
+        </a>
+        <% const incomingOrganizer = incoming ? findUserById(incoming.organizer_id) : null; %>
+        <a class="quick quick-inbox" href="<%= incoming ? `/ajakan/${incoming.id}` : '/pemberitahuan' %>">
+            <span class="eyebrow"><%= incoming ? 'Perlu jawaban' : 'Ajakan' %></span>
+            <strong><%= incoming ? `Ajakan dari ${incomingOrganizer ? incomingOrganizer.name : ''}` : 'Kotak ajakan' %></strong>
+            <span><%= incoming && incoming.alternate_at ? 'Pilih jam main' : 'Lihat ajakan' %> <span aria-hidden="true">→</span></span>
+        </a>
+    </div>
+
+    <section aria-labelledby="courts-title" class="home-courts">
+        <div class="section-title">
+            <h2 id="courts-title" class="display-type">Lapangan Terbuka</h2>
+            <a href="/lapangan" class="btn btn-outline-dark">Lihat semua</a>
+        </div>
+        <% if (sessions && sessions.length > 0) { %>
+            <div class="court-grid">
+                <% for (const court of sessions) { %>
+                    <%- include('courts/card', { court, compactCard: true }) %>
+                <% } %>
+            </div>
+        <% } else { %>
+            <div class="court-grid">
+                <% for (const sport of SPORTS) { %>
+                    <a class="court-card" href="/lapangan?sport=<%= encodeURIComponent(sport) %>">
+                        <%- include('courts/art', { artSport: sport, compactCard: false, court: null }) %>
+                        <div class="court-card-copy">
+                            <h3><%= sport %></h3>
+                            <p>Cek sesi yang tersedia</p>
+                        </div>
+                    </a>
+                <% } %>
+            </div>
+        <% } %>
+    </section>
+<%- include('partials/footer') %>

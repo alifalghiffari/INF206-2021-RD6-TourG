@@ -1,0 +1,17 @@
+<%- include('partials/header') %>
+    <h1>Profil</h1>
+    <section class="surface narrow">
+        <h2><%= user.name %></h2>
+        <hr>
+        <dl class="mb-0">
+            <dt class="eyebrow mb-2">Username</dt><dd><%= user.username %></dd>
+            <dt class="eyebrow mb-2">Email</dt><dd class="mb-0"><%= user.email %></dd>
+        </dl>
+    </section>
+    <% if (user.level.toLowerCase() === 'admin') { %>
+        <a class="btn btn-primary mt-3" href="/admin">Panel admin</a>
+    <% } %>
+    <form method="POST" class="mt-3" action="/logout">
+        <button type="submit" class="btn btn-outline-dark">Keluar</button>
+    </form>
+<%- include('partials/footer') %>

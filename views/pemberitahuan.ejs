@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+    <h1>Ajakan</h1>
+    <%- include('partials/errors') %>
+    <div class="stack narrow">
+        <% if (invitations.items.length > 0) { %>
+            <% for (const invitation of invitations.items) { %>
+                <% const org = findUserById(invitation.organizer_id); %>
+                <article class="surface">
+                    <span class="eyebrow"><%= statusLabel(invitation) %></span>
+                    <h2><%= invitation.sport %> bersama <%= org ? org.name : '' %></h2>
+                    <p class="muted"><%= formatDayDateLong(playAt(invitation)) %> · <%= formatTimeWib(playAt(invitation)) %> WIB · <%= playLocation(invitation) %></p>
+                    <a class="btn btn-outline-dark" href="/ajakan/<%= invitation.id %>"><%= invitation.status === 'pending' && invitation.alternate_at ? 'Pilih jam main' : 'Lihat ajakan' %></a>
+                </article>
+            <% } %>
+        <% } else { %>
+            <p class="surface">Belum ada ajakan bermain yang masuk.</p>
+        <% } %>
+    </div>
+    <%- include('partials/pagination', { paginator: invitations }) %>
+<%- include('partials/footer') %>

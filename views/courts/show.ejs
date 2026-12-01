@@ -1,0 +1,67 @@
+<%- include('../partials/header') %>
+    <% const hostUser = findUserById(court.host_id); %>
+    <h1><%= court.title %></h1>
+    <div class="detail-grid">
+        <div class="stack">
+            <article class="court-card court-detail">
+                <%- include('art', { artSport: court.sport, compactCard: false, court }) %>
+                <div class="court-card-copy">
+                    <span class="eyebrow"><%= court.sport %> · <%= remainingSpots(court) %> tempat tersisa</span>
+                    <h2><%= court.title %></h2>
+                    <p><%= formatDayDateLong(court.scheduled_at) %> · <%= formatTimeWib(court.scheduled_at) %> WIB · <%= court.location %></p>
+                </div>
+            </article>
+            <div class="actions">
+                <% if (!isHost && !mine && isFuture(court.scheduled_at) && remainingSpots(court) > 0) { %>
+                    <form method="POST" action="/lapangan/<%= court.id %>/gabung">
+                        <button class="btn btn-primary" type="submit">Minta gabung</button>
+                    </form>
+                <% } else if (mine && mine.status === 'pending') { %>
+                    <form method="POST" action="/lapangan/<%= court.id %>/gabung">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button class="btn btn-primary" type="submit">Batalkan permintaan</button>
+                    </form>
+                <% } %>
+                <a class="btn btn-outline-dark" href="/lapangan">Lihat sesi lain</a>
+            </div>
+            <% if (mine) { %>
+                <% const mineText = {
+                    pending: 'Menunggu jawaban penyelenggara.',
+                    accepted: 'Kamu diterima. Sampai jumpa di lapangan!',
+                    declined: 'Permintaan gabung tidak diterima.',
+                }[mine.status]; %>
+                <p class="surface"><%= mineText %></p>
+            <% } %>
+        </div>
+        <aside class="surface">
+            <h2>Oleh <%= hostUser ? hostUser.name : '' %></h2>
+            <% if (court.notes) { %><p><%= court.notes %></p><% } %>
+        </aside>
+    </div>
+
+    <% if (isHost && requests) { %>
+        <h2 class="mt-4">Permintaan gabung</h2>
+        <div class="stack narrow">
+            <% if (requests.items.length > 0) { %>
+                <% for (const entry of requests.items) { %>
+                    <% const reqUser = findUserById(entry.user_id); %>
+                    <article class="surface">
+                        <h3><%= reqUser ? reqUser.name : '' %></h3>
+                        <p><%= { pending: 'Menunggu jawaban', accepted: 'Diterima', declined: 'Ditolak' }[entry.status] %></p>
+                        <% if (entry.status === 'pending') { %>
+                            <form class="actions" method="POST" action="/lapangan/<%= court.id %>/permintaan/<%= entry.id %>">
+                                <% if (remainingSpots(court) > 0 && isFuture(court.scheduled_at)) { %>
+                                    <button name="response" value="accepted" class="btn btn-primary">Terima</button>
+                                <% } %>
+                                <button name="response" value="declined" class="btn btn-outline-dark">Tolak</button>
+                            </form>
+                        <% } %>
+                    </article>
+                <% } %>
+            <% } else { %>
+                <p>Belum ada permintaan.</p>
+            <% } %>
+            <%- include('../partials/pagination', { paginator: requests }) %>
+        </div>
+    <% } %>
+<%- include('../partials/footer') %>

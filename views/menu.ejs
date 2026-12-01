@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+    <h1 class="mb-4">Pilih olahraga</h1>
+    <div class="row row-cols-1 row-cols-sm-2 g-4">
+        <% const sportsMenu = [
+            { sport: 'Tennis', image: '/tourg/tennis.webp' },
+            { sport: 'Badminton', image: '/tourg/badminton.webp' },
+        ]; %>
+        <% for (const item of sportsMenu) { %>
+            <div class="col">
+                <div class="card h-100">
+                    <img class="card-img-top object-fit-cover" height="210" src="<%= item.image %>" alt="">
+                    <div class="card-body">
+                        <h2 class="h5 card-title"><%= item.sport %></h2>
+                        <a class="btn btn-danger" href="/permainan?sport=<%= encodeURIComponent(item.sport) %>">
+                            Pilih <%= item.sport %>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+    </div>
+<%- include('partials/footer') %>

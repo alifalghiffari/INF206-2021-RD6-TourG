@@ -1,0 +1,17 @@
+<% if (paginator && paginator.lastPage > 1) { %>
+    <nav aria-label="Pagination">
+        <ul class="pagination">
+            <li class="page-item <%= paginator.currentPage <= 1 ? 'disabled' : '' %>">
+                <a class="page-link" href="<%= paginator.currentPage <= 1 ? '#' : paginator.pageUrl(paginator.currentPage - 1) %>" aria-label="Previous">&laquo;</a>
+            </li>
+            <% for (let p = 1; p <= paginator.lastPage; p++) { %>
+                <li class="page-item <%= p === paginator.currentPage ? 'active' : '' %>">
+                    <a class="page-link" href="<%= paginator.pageUrl(p) %>"><%= p %></a>
+                </li>
+            <% } %>
+            <li class="page-item <%= paginator.currentPage >= paginator.lastPage ? 'disabled' : '' %>">
+                <a class="page-link" href="<%= paginator.currentPage >= paginator.lastPage ? '#' : paginator.pageUrl(paginator.currentPage + 1) %>" aria-label="Next">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+<% } %>

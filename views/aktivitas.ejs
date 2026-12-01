@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+    <h1>Agenda</h1>
+    <div class="stack narrow">
+        <% if (invitations.items.length > 0) { %>
+            <% for (const invitation of invitations.items) { %>
+                <a class="surface row-link" href="/ajakan/<%= invitation.id %>">
+                    <strong><%= formatDayLong(playAt(invitation)) %> · <%= invitation.sport %> <span aria-hidden="true">→</span></strong>
+                    <span><%= formatDateTimeShort(playAt(invitation)) %> WIB · <%= playLocation(invitation) %></span>
+                    <span><%= statusLabel(invitation) %><%= invitation.backup_active ? ' · Rencana B aktif' : '' %></span>
+                </a>
+            <% } %>
+        <% } else if (legacyGames.items.length === 0) { %>
+            <p class="surface">Belum ada aktivitas.</p>
+        <% } %>
+    </div>
+    <%- include('partials/pagination', { paginator: invitations }) %>
+
+    <% if (legacyGames.items.length > 0) { %>
+        <h2 class="mt-4">Riwayat permainan lama</h2>
+        <ul class="stack narrow list-unstyled">
+            <% for (const game of legacyGames.items) { %>
+                <li class="surface"><%= game.Teman %> · <%= game.Jadwal %> · <%= game.Lokasi %></li>
+            <% } %>
+        </ul>
+    <% } %>
+    <%- include('partials/pagination', { paginator: legacyGames }) %>
+    <a class="btn btn-primary mt-3" href="/permainan">Buat ajakan</a>
+<%- include('partials/footer') %>

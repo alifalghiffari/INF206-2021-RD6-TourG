@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= title ? `${title} · ` : '' %>TourG</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/tourg/tourg.css">
+</head>
+<body class="<%= bodyClass || '' %>">
+<a class="skip" href="#konten">Ke konten</a>
+<header class="site-shell site-header">
+    <a class="wordmark" href="/">TourG</a>
+    <% if (currentPath !== '/login') { %>
+        <nav class="site-nav" aria-label="Navigasi utama">
+            <% const navItems = [
+                { key: 'home', href: '/', label: 'Beranda' },
+                { key: 'aktivitas', href: '/aktivitas', label: 'Agenda' },
+                { key: 'lapangan', href: '/lapangan', label: 'Lapangan' },
+                { key: 'pemberitahuan', href: '/pemberitahuan', label: 'Ajakan' },
+                { key: 'profil', href: '/profil', label: 'Profil' },
+            ]; %>
+            <% for (const item of navItems) { %>
+                <a href="<%= item.href %>" <%- isNavActive(item.key) ? 'aria-current="page"' : '' %>><%= item.label %></a>
+            <% } %>
+        </nav>
+    <% } %>
+    <% if (user) { %>
+        <a class="btn btn-primary header-action" href="/permainan">Buat ajakan</a>
+    <% } else { %>
+        <% if (currentPath === '/login') { %>
+            <a class="btn btn-outline-dark" href="/">Beranda</a>
+        <% } else { %>
+            <a class="btn btn-outline-dark" href="/login">Masuk</a>
+        <% } %>
+    <% } %>
+</header>
+<main class="site-shell page-content" id="konten">
+    <% if (flashStatus) { %>
+        <div class="alert alert-success" role="status"><%= flashStatus %></div>
+    <% } %>

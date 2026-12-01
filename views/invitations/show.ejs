@@ -1,0 +1,99 @@
+<%- include('../partials/header') %>
+    <%
+        const isOrganizer = invitation.organizer_id === user.id;
+        const other = findUserById(isOrganizer ? invitation.recipient_id : invitation.organizer_id);
+        const pending = invitation.status === 'pending';
+        const accepted = invitation.status === 'accepted';
+        const mine = isOrganizer ? invitation.organizer_choice : invitation.recipient_choice;
+        const theirs = isOrganizer ? invitation.recipient_choice : invitation.organizer_choice;
+        const confirming = accepted && isOrganizer && Boolean(invitation.backup_location) && !invitation.backup_active && confirmingBackup;
+        const heading = confirming
+            ? 'Aktifkan Rencana B?'
+            : invitation.backup_active
+                ? 'Pindah ke indoor'
+                : accepted
+                    ? 'Jadwal terkunci'
+                    : (pending && invitation.alternate_at ? 'Pilih jam main' : 'Ajakan bermain');
+    %>
+
+    <h1><%= heading %></h1>
+    <p class="muted"><%= isOrganizer ? `Ajakan untuk ${other ? other.name : ''}` : `Ajakan dari ${other ? other.name : ''}` %> · <%= invitation.sport %></p>
+    <%- include('../partials/errors') %>
+    <div class="detail-grid">
+        <div class="stack">
+            <% if (pending && invitation.alternate_at) { %>
+                <% if (mine && theirs && mine !== theirs) { %>
+                    <p class="surface blush-panel">Pilihan kalian berbeda. Ubah pilihan kalau kamu bisa main di jam yang lain.</p>
+                <% } else if (isOrganizer) { %>
+                    <p class="muted">Menunggu pilihan <%= other ? other.name : '' %>.</p>
+                <% } %>
+                <% const timeChoices = [
+                    { choice: 'primary', time: invitation.scheduled_at },
+                    { choice: 'alternate', time: invitation.alternate_at },
+                ]; %>
+                <% for (const item of timeChoices) { %>
+                    <form class="surface vote-option <%= item.choice === mine ? 'navy-panel' : '' %>" method="POST" action="/ajakan/<%= invitation.id %>/pilih">
+                        <span class="eyebrow"><%= formatDayDateLong(item.time) %></span>
+                        <h2><%= formatTimeWib(item.time) %> WIB</h2>
+                        <p><%= theirs === item.choice ? `${other ? other.name : ''} memilih jam ini.` : (mine === item.choice ? 'Pilihanmu saat ini.' : 'Belum dipilih.') %></p>
+                        <% if (isFuture(item.time)) { %>
+                            <button class="btn <%= item.choice === mine ? 'btn-outline-dark' : 'btn-primary' %>" name="choice" value="<%= item.choice %>"><%= item.choice === mine ? 'Pilihanmu' : 'Pilih jam ini' %></button>
+                        <% } else { %>
+                            <span>Jam sudah lewat</span>
+                        <% } %>
+                    </form>
+                <% } %>
+            <% } else { %>
+                <section class="surface navy-panel">
+                    <% if (confirming) { %>
+                        <img class="sticker umbrella" src="/tourg/sticker-umbrella.svg" width="51" height="51" alt="">
+                        <span class="eyebrow">Pindah ke</span>
+                        <h2><%= invitation.backup_location %></h2>
+                    <% } else { %>
+                        <span class="eyebrow"><%= statusLabel(invitation) %></span>
+                        <h2><%= playLocation(invitation) %></h2>
+                    <% } %>
+                    <p><%= formatDayDateLong(playAt(invitation)) %> · <%= formatTimeWib(playAt(invitation)) %> WIB</p>
+                </section>
+            <% } %>
+
+            <% if (confirming) { %>
+                <div class="actions">
+                    <a class="btn btn-outline-dark" href="/ajakan/<%= invitation.id %>">Tetap di lokasi utama</a>
+                    <form method="POST" action="/ajakan/<%= invitation.id %>/lokasi">
+                        <button class="btn btn-primary" type="submit">Pindah ke lokasi cadangan</button>
+                    </form>
+                </div>
+            <% } else if (pending && !isOrganizer) { %>
+                <form class="actions" method="POST" action="/pemberitahuan/<%= invitation.id %>">
+                    <% if (!invitation.alternate_at && isFuture(invitation.scheduled_at)) { %>
+                        <button class="btn btn-primary" name="response" value="accepted">Terima</button>
+                    <% } %>
+                    <button class="btn btn-outline-dark" name="response" value="declined">Tolak ajakan</button>
+                </form>
+            <% } %>
+        </div>
+        <aside class="stack">
+            <% if (confirming) { %>
+                <section class="surface blush-panel"><h2>Agenda kedua pemain diperbarui</h2><p>Jam main tetap sama.</p></section>
+            <% } else { %>
+                <section class="surface">
+                    <span class="eyebrow"><%= invitation.backup_active ? 'Lokasi sebelumnya' : 'Lokasi utama' %></span>
+                    <h2><%= invitation.location %></h2>
+                </section>
+                <% if (invitation.backup_location) { %>
+                    <section class="surface blush-panel">
+                        <img class="sticker umbrella" src="/tourg/sticker-umbrella.svg" width="51" height="51" alt="">
+                        <span class="eyebrow">Rencana B</span>
+                        <h2><%= invitation.backup_location %></h2>
+                        <p><%= invitation.backup_active ? 'Lokasi cadangan aktif.' : 'Aktif jika pengajak memindahkan sesi.' %></p>
+                        <% if (isOrganizer && accepted && !invitation.backup_active && isFuture(playAt(invitation))) { %>
+                            <a class="btn btn-primary mt-2" href="/ajakan/<%= invitation.id %>?cadangan=1">Aktifkan Rencana B</a>
+                        <% } %>
+                    </section>
+                <% } %>
+            <% } %>
+        </aside>
+    </div>
+    <a class="btn btn-outline-dark mt-3" href="/aktivitas">Lihat agenda</a>
+<%- include('../partials/footer') %>
